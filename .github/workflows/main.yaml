@@ -1,14 +1,19 @@
 name: CI
 
-on: [push]
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
 
 jobs:
   trigger-build:
     runs-on: ubuntu-latest
     steps:
       - name: Trigger Piet.me Build
+        env:
+          ACCESS_TOKEN: ${{ secrets.ACCESS_TOKEN }}
         run: |
-          curl -X POST https://api.github.com/repos/pietvanzoen/piet.me/dispatches \
-          -H 'Accept: application/vnd.github.everest-preview+json' \
-          -u ${{ secrets.ACCESS_TOKEN }} \
-          --data '{"event_type": "trigger-build"}'
+          curl -fsS -X POST https://api.github.com/repos/pietvanzoen/piet.me/dispatches \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $ACCESS_TOKEN" \
+            --data '{"event_type": "trigger-build"}'
